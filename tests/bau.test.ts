@@ -182,7 +182,11 @@ test("die Einzeldatei ist vollständig und verweist auf keine weiteren Dateien",
   }
   const daten = JSON.parse(/<script type="application\/json" id="wattest-daten">([\s\S]*?)<\/script>/.exec(html)![1]!);
   assert.ok(Object.keys(daten.sperrliste.eintraege).length > 0);
-  assert.equal(daten.wurzeln.zertifikate.length, 2);
+  // Die Wurzeln sind genau die aus daten/wurzeln.json, ohne feste Anzahl: Google kann die Liste
+  // erweitern (16.12.2026: dritte Wurzel „PQC Key Attestation CA1“), der tägliche Bau holt sie neu.
+  const wurzeln = JSON.parse(readFileSync(join(WURZEL, "daten/wurzeln.json"), "utf8"));
+  assert.ok(wurzeln.zertifikate.length > 0);
+  assert.deepEqual(daten.wurzeln, wurzeln);
   assert.ok(daten.sperrliste.abgerufen);
 });
 
